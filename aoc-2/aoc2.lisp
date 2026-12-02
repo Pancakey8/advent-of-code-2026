@@ -36,11 +36,12 @@
 
 (defun part2 (input)
   (part1
-   (sort input (lambda (x y)
-                 (when (and (location x)
-                            (location y))
-                   (> (distance 0 (location x))
-                      (distance 0 (location y))))))))
+   (sort (copy-seq input)
+         (lambda (x y)
+           (when (and (location x)
+                      (location y))
+             (> (distance 0 (location x))
+                (distance 0 (location y))))))))
 
 (defun main ()
   (format t "== Samples (part 1):~%")
