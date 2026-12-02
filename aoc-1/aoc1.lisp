@@ -46,4 +46,4 @@
         (format t "== User:~%")
         (format t "Part 1: ~A~%" (part1 *input*))
         (format t "Part 2: ~A~%" (part2 *input*)))
-      (format t "User input not found in inputs/")))
+      (format t "User input not found in inputs/~%")))
