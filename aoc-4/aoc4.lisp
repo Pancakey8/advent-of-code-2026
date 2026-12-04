@@ -38,22 +38,51 @@
     result))
 
 ;; Actual solution bits:
-(defun periodic-p (str period)
-  (let ((pattern (make-array period :initial-element nil)))
-    (loop for ch across str
-          for i from 0
-          unless (char= ch #\?)
-            do (let* ((slot (mod i period))
-                      (prev (aref pattern slot)))
-                 (when (and prev (char/= prev ch))
-                   (return-from periodic-p nil))
-                 (setf (aref pattern slot) ch)))
-    t))
+(defun periodic-p (str period scratch)
+  (declare (type simple-string str)
+           (type (and fixnum (integer 1 *)) period)
+           (type (simple-array t (*)) scratch)
+           (optimize (speed 3) (safety 1) (debug 0)))
+  (dotimes (i period)
+    (setf (svref scratch i) nil))
+  (loop for ch of-type character across str
+        for i of-type fixnum from 0
+        unless (char= ch #\?)
+          do (let* ((slot (mod i period))
+                    (prev (svref scratch slot)))
+               (when (and prev (char/= prev ch))
+                 (return-from periodic-p nil))
+               (setf (svref scratch slot) ch)))
+  t)
 
 (defun shortest-period (str)
-  (loop for period from 1 to (length str)
-        when (periodic-p str period)
-          return period))
+  (declare (type simple-string str)
+           (optimize (speed 3) (safety 1) (debug 0)))
+  (let* ((n (length str))
+         (scratch (make-array n :initial-element nil)))
+    (declare (type fixnum n)
+             (type (simple-array t (*)) scratch))
+    (loop for period of-type fixnum from 1 to n
+          when (periodic-p str period scratch)
+            return period)))
+
+(defun shortest-period-bench (s iters)
+  (declare (type simple-string s)
+           (type fixnum iters)
+           (optimize (speed 3) (safety 1) (debug 0)))
+  (loop repeat iters do
+    (shortest-period s)))
+
+(defun benchmark ()
+  (when (not (load-input))
+    (format t "User input not found in inputs/~%")
+    (return-from benchmark))
+  (let ((s2 (coerce *input-2* 'simple-string))
+        (n 1000))
+    (declare (type simple-string s2)
+             (type fixnum n))
+    (format t "Doing ~A runs~%" n)
+    (time (shortest-period-bench s2 1000))))
 
 (defun main ()
   (format t "== Samples:~%")
